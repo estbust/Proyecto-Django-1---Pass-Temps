@@ -62,3 +62,14 @@ class Follow(models.Model):
 
         if not Follow.objects.filter(follower=self.following, following=self.follower).exists():
             Follow.objects.create(follower=self.following, following=self.follower)
+
+    def delete(self, *args, **kwargs):
+        follower_user = self.follower
+        following_user = self.following
+        
+        super().delete(*args, **kwargs)
+        
+        inverso = Follow.objects.filter(follower=following_user, following=follower_user).first()
+
+        if inverso:
+            inverso.delete()
