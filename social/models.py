@@ -45,3 +45,20 @@ class Like(models.Model):
 
     def __str__(self):
         return f'Like de {self.user.username} en {self.post.id}'
+
+class Follow(models.Model):
+    follower = models.ForeignKey(User, on_delete=models.CASCADE, related_name='following')
+    following = models.ForeignKey(User, on_delete=models.CASCADE, related_name='followers')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('follower', 'following')
+
+    def __str__(self):
+        return f'{self.follower.username} sigue a {self.following.username}'
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+
+        if not Follow.objects.filter(follower=self.following, following=self.follower).exists():
+            Follow.objects.create(follower=self.following, following=self.follower)
