@@ -19,6 +19,9 @@
         <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 15px;">
             <p><strong>{{ post.author.username }}</strong> - escribio:</p>
             <p>{{ post.content }}</p>
+            {% if post.image %}
+                <img src="{{ post.image.url }}" alt="Imagen publicada por: {{ post.author.username }}" style="width: 300px; height: auto; border-radius: 8px;">
+            {% endif %}
             <small>Publicado el: {{ post.created_at }}</small>
         </div>
     {% empty %}
