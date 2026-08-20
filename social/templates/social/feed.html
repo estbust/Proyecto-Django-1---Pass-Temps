@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muro de Aficiones</title>
+</head>
+<body>
+    <h1>Muro de Publicaciones</h1>
+    <hr>
+
+    <form method="post" enctype="multipart/form-data" style="margin-bottom: 20px;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Publicar</button>
+    </form>
+
+    {% for post in posts %}
+        <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 15px;">
+            <p><strong>{{ post.author.username }}</strong> - escribio:</p>
+            <p>{{ post.content }}</p>
+            <small>Publicado el: {{ post.created_at }}</small>
+        </div>
+    {% empty %}
+        <p>No hay publicaciones aún. Se el primero en escribir una!</p>
+    {% endfor %}
+</body>
+</html>
