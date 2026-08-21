@@ -17,7 +17,19 @@
 
     {% for post in posts %}
         <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 15px;">
-            <p><strong>{{ post.author.username }}</strong> - escribio:</p>
+            <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                <p><strong>{{ post.author.username }}</strong> escribio:</p>
+                {% if request.user != post.author %}
+                    <form action="{% url "toggle_follow" post.author.id %}" method='POST'>
+                        {% csrf_token %}
+                        {% if post.author.id in following_ids %}
+                            <button type="submit" style="margin-left: 10px;">Dejar de seguir</button>
+                        {% else %}
+                            <button type="submit" style="margin-left: 10px;">Seguir</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+            </div>
             <p>{{ post.content }}</p>
             {% if post.image %}
                 <img src="{{ post.image.url }}" alt="Imagen publicada por: {{ post.author.username }}" style="width: 300px; height: auto; border-radius: 8px;">
