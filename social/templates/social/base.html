@@ -1,0 +1,32 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passe-Temps</title>
+</head>
+<body>
+    <img src="{% static "img/passe-temps_logo.png" %}" alt="Logo Passe-Temps" style="width: 150px; height: auto;">
+    {% if request.user.is_authenticated %}
+        <h1>Bienvenido de nuevo, <em>{{ request.user.username }}</em> a tu cuenta de Passe-Temps tu red social de aficiones!</h1>
+        <nav>
+            <ul>
+                <li><a href="{% url 'feed' %}">Inicio</a></li>
+                <li><a href="{% url 'explore' %}">Explorar</a></li>
+                <li><a href="{% url 'groups_list' %}">Grupos</a></li>
+                <li><a href="{% url 'profile' request.user.username %}">Mi Perfil</a></li>
+                <li><a href="{% url 'settings' %}">Configuracion</a></li>
+                <li><a href="{% url 'logout_confirm' %}">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    {% else %}
+        <h1>Bienvenido a Passe-Temps tu red social de aficiones</h1>
+    {% endif %}
+    <p>Conéctate con personas que comparten tus mismos intereses.</p>
+
+    {% block content %}
+    {% endblock content %}
+</body>
+</html>

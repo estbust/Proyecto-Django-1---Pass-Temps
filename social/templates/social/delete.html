@@ -1,0 +1,17 @@
+{% extends "social/base.html" %}
+
+{% block content %}
+    <h2 style="color: red;">⚠️ Peligro: Eliminar Cuenta</h2>
+    
+    <p>¿Estás completamente seguro de que deseas eliminar tu cuenta de Passe-Temps, <strong>{{ user.username }}</strong>?</p>
+    <p>Esta acción es <strong>permanente e irreversible</strong>. Se borrará tu biografía, tus aficiones, todas tus publicaciones y a quién sigues.</p>
+
+    <!-- Formulario seguro mediante POST -->
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" style="background-color: red; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
+            Sí, eliminar mi cuenta para siempre
+        </button>
+        <a href="{% url 'settings' %}" style="margin-left: 15px;">Cancelar y volver</a>
+    </form>
+{% endblock content %}

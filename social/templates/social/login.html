@@ -1,12 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesion</title>
-</head>
-<body>
-    <h2>Bienvenido a la Red Social de Aficiones</h2>
+{% extends "social/base.html" %}
+
+{% block content %}
+    <h2>Bienvenido a Passe-Temps</h2>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
@@ -14,5 +9,5 @@
     </form>
 
     <p>¿No tienes cuenta? <a href="{% url 'register' %}">Registrarse</a></p>
-</body>
-</html>
+{% endblock content %}
+

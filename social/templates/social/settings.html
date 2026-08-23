@@ -1,0 +1,18 @@
+{% extends "social/base.html" %}
+
+{% block content %}
+    <h1>Configuracion de tu cuenta</h1>
+    <hr>
+    
+    <div style="display: flex; flex-direction: column; gap: 15px; max-width: 300px;">
+        <!-- Opción 1: Cambiar Contraseña (Ruta que ya funciona) -->
+        <a href="{% url 'password_change' %}" style="padding: 10px; border: 1px solid #ccc; text-decoration: none; color: black; border-radius: 5px;">
+            🔒 Cambiar Contraseña
+        </a>
+
+        <!-- Opción 2: Eliminar Cuenta -->
+        <a href="{% url 'delete_account' %}" style="padding: 10px; border: 1px solid #ff4c4c; text-decoration: none; color: #ff4c4c; border-radius: 5px;">
+            ⚠️ Eliminar Cuenta
+        </a>
+    </div>
+{% endblock content %}

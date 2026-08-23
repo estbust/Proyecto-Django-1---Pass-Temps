@@ -1,0 +1,10 @@
+{% extends "social/base.html" %}
+
+{% block content %}
+    <p><strong>Si eres nuevo, crea una cuenta con nosotros para conocer a personas con tus mismos intereses o inicia sesion si ya tienes una!</strong></p>
+    
+    <div class="botones-acceso">
+        <a href="{% url 'login' %}">Iniciar Sesión</a>
+        <a href="{% url 'register' %}">Registrarse</a>
+    </div>
+{% endblock content %}

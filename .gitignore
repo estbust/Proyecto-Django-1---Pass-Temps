@@ -1,4 +1,13 @@
+# Entornos virtuales
 venv/
-*.pyc
-__pycache__/
+env/
+
+# Base de datos local
 db.sqlite3
+
+# Archivos cacheados de Python
+__pycache__/
+*.pyc
+
+# Archivos multimedia subidos por usuarios
+media/

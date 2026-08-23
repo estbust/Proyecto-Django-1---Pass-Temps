@@ -1,12 +1,13 @@
 from django.db import models
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, User
 
 # Create your models here.
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     bio = models.TextField(blank=True)
-    image = models.ImageField(upload_to='profile_images/', default='default.jpg', blank=True)
+    image = models.ImageField(upload_to='profile_images/', default='default-avatar.png', blank=True)
+    hobbies = models.CharField(max_length=255, blank=True, null=True)
 
     def __str__(self):
         return f'Perfil de {self.user.username}'
@@ -16,6 +17,7 @@ class Post(models.Model):
     content = models.TextField()
     image = models.ImageField(upload_to='posts/', blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    group = models.ForeignKey('Group', on_delete=models.CASCADE, related_name='posts', null=True, blank=True)
 
     class Meta:
         ordering = ['-created_at']
@@ -73,3 +75,12 @@ class Follow(models.Model):
 
         if inverso:
             inverso.delete()
+
+class Group(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(blank=True)
+    admin = models.ForeignKey(User, on_delete=models.CASCADE, related_name='admin_groups')
+    members = models.ManyToManyField(User, related_name='joined_groups', blank=True)
+
+    def __str__(self):
+        return self.name

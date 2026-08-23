@@ -1,0 +1,51 @@
+{% extends "social/base.html" %}
+
+{% block content %}
+    <h1>Explorar</h1>
+    <p>Descubre nuevos grupos y personas que comparten tus mismos intereses.</p>
+
+    <h1>Explorar en Passe-Temps</h1>
+    <hr>
+
+    {% for u in users %}
+        <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
+            <h3>{{ u.username }}</h3>
+            
+            <!-- Accedemos al modelo Profile vinculado a este usuario -->
+            <p><strong>Biografía:</strong> {{ u.profile.bio|default:"Este usuario aún no ha escrito su historia." }}</p>
+            <p><strong>Aficiones:</strong> {{ u.profile.hobbies|default:"Sin aficiones registradas." }}</p>
+
+            <!-- El botón de seguir, apuntando al ID de este usuario específico -->
+            <form action="{% url 'toggle_follow' u.id %}" method="POST" style="margin-top: 10px;">
+                {% csrf_token %}
+                <button type="submit" style="cursor: pointer; background-color: #4CAF50; color: white; padding: 5px 10px; border: none; border-radius: 4px;">
+                    Seguir
+                </button>
+            </form>
+        </div>
+    {% empty %}
+        <p>¡Vaya! Parece que ya sigues a todos los usuarios de Passe-Temps, o no hay usuarios nuevos por descubrir.</p>
+    {% endfor %}
+
+    <hr style="margin: 40px 0; border: 1px solid #eee;">
+    
+    <h2>Nuevos Grupos por Descubrir</h2>
+    
+    {% for group in groups %}
+        <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
+            <h3>{{ group.name }}</h3>
+            <p><strong>Descripción:</strong> {{ group.description|default:"Este grupo aún no tiene descripción." }}</p>
+            <p><small>Administrador: @{{ group.admin.username }} | Miembros: {{ group.members.count }}</small></p>
+
+            <!-- El formulario para unirse al grupo -->
+            <form action="{% url 'join_group' group.id %}" method="POST" style="margin-top: 10px;">
+                {% csrf_token %}
+                <button type="submit" style="cursor: pointer; background-color: #008CBA; color: white; padding: 5px 10px; border: none; border-radius: 4px;">
+                    Unirme al Grupo
+                </button>
+            </form>
+        </div>
+    {% empty %}
+        <p>Aún no hay grupos disponibles para unirte. ¡Anímate y funda el primero!</p>
+    {% endfor %}
+{% endblock content %}

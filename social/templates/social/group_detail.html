@@ -1,0 +1,67 @@
+{% extends "social/base.html" %}
+
+{% block content %}
+    <h1>{{ group.name }}</h1>
+    <p>{{ group.description|default:"Este grupo aún no tiene descripción." }}</p>
+    <p><small>Administrador: @{{ group.admin.username }} | Miembros: {{ group.members.count }}</small></p>
+
+    {% if is_member %}
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" name="leave">Salir del Grupo</button>
+        </form>
+    {% endif %}
+
+    <hr>
+    <h3>Muro del Grupo</h3>
+
+    <!-- Solo los miembros pueden ver la caja para publicar -->
+    {% if is_member %}
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <!-- Usamos name="post_submit" para que Python sepa qué botón se presionó -->
+            <button type="submit" name="post_submit" style="background-color: #4CAF50; color: white; padding: 5px 10px; border: none;">
+                Publicar en el Grupo
+            </button>
+        </form>
+    {% else %}
+        <p><em>Debes unirte al grupo para poder compartir publicaciones.</em></p>
+    {% endif %}
+
+    <hr>
+
+    <!-- Bucle para mostrar las publicaciones del grupo -->
+    {% for post in posts %}
+        <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
+            <p><strong>@{{ post.author.username }}</strong> compartió:</p>
+            <p>{{ post.content }}</p>
+        </div>
+        <form action="{% url 'toggle_like' post.id %}" method="POST" style="display: inline-block; margin-top: 10px;">
+            {% csrf_token %}
+            <button type="submit" style="background-color: transparent; border: 1px solid #ff4d4d; color: #ff4d4d; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+            ❤ Me Gusta | {{ post.likes.count }}
+            </button>
+            </form>
+
+            <hr>
+            <h4>Comentarios:</h4>
+            <form action="{% url 'comment' post.id %}" method="POST" style="margin-top: 10px;">
+                {% csrf_token %}
+                <textarea name="content" rows="2" cols="50" placeholder="Escribe un comentario..." required></textarea><br>
+                <button type="submit" style="margin-top: 5px;">Comentar</button>
+            </form>
+            {% for comment in post.comments.all %}
+                <div style="border: 1px solid #ddd; padding: 5px; margin-bottom: 5px; border-radius: 4px;">
+                    <p><strong>{{ comment.author.username }}</strong> comentó:</p>
+                    <p>{{ comment.content }}</p>
+                    <small>Publicado el: {{ comment.created_at }}</small>
+                </div>
+            {% empty %}
+                <p>No hay comentarios aún. Se el primero en comentar!</p>
+                {% endfor %}
+                
+    {% empty %}
+        <p>Aún no hay publicaciones en este grupo. ¡Sé el primero en romper el hielo!</p>
+    {% endfor %}
+{% endblock content %}

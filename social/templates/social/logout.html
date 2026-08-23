@@ -1,0 +1,14 @@
+{% extends "social/base.html" %}
+
+{% block content %}
+    <h1>¿Está seguro que quiere cerrar sesión?</h1>
+    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" style="cursor: pointer;">
+            Cerrar Sesión
+        </button>
+        <button type="button" style="cursor: pointer;" onclick="window.location.href='{% url 'feed' %}'">
+            Cancelar
+        </button>
+    </form>
+{% endblock content %}

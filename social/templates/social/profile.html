@@ -1,0 +1,39 @@
+{% extends "social/base.html" %}
+
+{% block content %}
+    <h1>Perfil de {{ profile.user.username }}</h1>
+
+    <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ccc;">
+        <div style="margin-bottom: 20px;">
+        <p><strong>Foto de perfil:</strong></p>
+
+        {% if profile.image %}
+            <img src="{{ profile.image.url }}" alt="Foto de {{ profile.user.username }}" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 2px solid #ccc;">
+        {% else %}
+            <p>Aún no hay imagen de perfil.</p>
+        {% endif %}
+        </div>
+        <p><strong>Biografía:</strong> {{ profile.bio|default:"Aún no hay biografía." }}</p>
+        <p><strong>Aficiones:</strong> {{ profile.hobbies|default:"Aún no hay aficiones registradas." }}</p>
+        <hr>
+        <h3>Siguiendo a:</h3>
+        {% for relation in following_relations %}
+            <li style="margin-bottom: 5px;">
+                <a href="{% url 'profile' relation.following.username %}" style="text-decoration: none; color: #0066cc;">@{{ relation.following.username }}</a>
+            </li>
+        {% empty %}
+            <p>No estás siguiendo a nadie.</p>
+        {% endfor %}
+    </div>
+
+    <hr>
+
+    {% if request.user == profile.user %}
+        <h2>Editar mi perfil</h2>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Guardar Cambios</button>
+        </form>
+    {% endif %}
+{% endblock content %}
