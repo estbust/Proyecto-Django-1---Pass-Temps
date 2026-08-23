@@ -1,39 +1,197 @@
-{% extends "social/base.html" %}
-
+{% extends "social/base.html" %} 
+{% load static %} 
+{% block title %}Perfil de {{ profile.user.username }} | Passe-Temps{% endblock %} 
 {% block content %}
-    <h1>Perfil de {{ profile.user.username }}</h1>
+<div class="max-w-5xl mx-auto space-y-8">
+  <!-- Encabezado del Perfil (Portada y Avatar) -->
+  <div
+    class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden"
+  >
+    <!-- Banner de fondo -->
+    <div
+      class="h-32 sm:h-40 bg-gradient-to-r from-brand-blue to-blue-400"
+    ></div>
 
-    <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ccc;">
-        <div style="margin-bottom: 20px;">
-        <p><strong>Foto de perfil:</strong></p>
-
-        {% if profile.image %}
-            <img src="{{ profile.image.url }}" alt="Foto de {{ profile.user.username }}" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 2px solid #ccc;">
-        {% else %}
-            <p>Aún no hay imagen de perfil.</p>
-        {% endif %}
+    <div class="px-6 sm:px-10 pb-8 relative">
+      <div class="-mt-12 sm:-mt-16 mb-4 flex justify-between items-end">
+        <!-- Avatar -->
+        <div class="relative">
+          {% if profile.image %}
+          <img
+            src="{{ profile.image.url }}"
+            alt="Foto de {{ profile.user.username }}"
+            class="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-white shadow-md bg-white"
+          />
+          {% else %}
+          <div
+            class="w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-white shadow-md bg-gray-100 flex items-center justify-center text-gray-400 font-bold text-4xl font-heading"
+          >
+            {{ profile.user.username|make_list|first|upper }}
+          </div>
+          {% endif %}
         </div>
-        <p><strong>Biografía:</strong> {{ profile.bio|default:"Aún no hay biografía." }}</p>
-        <p><strong>Aficiones:</strong> {{ profile.hobbies|default:"Aún no hay aficiones registradas." }}</p>
-        <hr>
-        <h3>Siguiendo a:</h3>
-        {% for relation in following_relations %}
-            <li style="margin-bottom: 5px;">
-                <a href="{% url 'profile' relation.following.username %}" style="text-decoration: none; color: #0066cc;">@{{ relation.following.username }}</a>
-            </li>
-        {% empty %}
-            <p>No estás siguiendo a nadie.</p>
-        {% endfor %}
+
+        <!-- Acciones Rápidas -->
+        {% if request.user == profile.user %}
+        <a
+          href="#editar-perfil"
+          class="px-5 py-2 rounded-full text-sm font-medium text-brand-blue bg-blue-50 hover:bg-blue-100 transition border border-blue-100"
+        >
+          Editar Perfil
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- Información del Usuario -->
+      <div>
+        <h1 class="text-2xl font-heading font-bold text-gray-900">
+          @{{ profile.user.username }}
+        </h1>
+        <p class="text-gray-600 mt-2 max-w-2xl leading-relaxed text-sm">
+          {{ profile.bio|default:"Este usuario aún no ha escrito su biografía. ¡Seguro tiene pasatiempos geniales!" }}
+        </p>
+
+        <div class="mt-5 flex items-center space-x-3 text-sm">
+          <span
+            class="font-medium text-gray-500 uppercase tracking-wider text-xs"
+            >Aficiones principales:</span
+          >
+          <span
+            class="px-3 py-1 bg-orange-50 text-brand-coral rounded-full font-medium border border-orange-100"
+          >
+            {{ profile.hobbies|default:"Ninguna registrada" }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cuadrícula de Contenido Inferior -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Columna Izquierda: Red de Contactos -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3
+          class="font-heading font-semibold text-gray-800 mb-5 flex items-center"
+        >
+          <svg
+            class="w-5 h-5 mr-2 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+            ></path>
+          </svg>
+          Siguiendo a
+        </h3>
+        <ul class="space-y-4">
+          {% for relation in following_relations %}
+          <li>
+            <a
+              href="{% url 'profile' relation.following.username %}"
+              class="flex items-center space-x-3 group"
+            >
+              {% if relation.following.profile.image %}
+              <img
+                src="{{ relation.following.profile.image.url }}"
+                alt="Foto de {{ relation.following.username }}"
+                class="w-10 h-10 rounded-full object-cover border border-gray-200 group-hover:border-brand-blue transition"
+              />
+              {% else %}
+              <div
+                class="w-10 h-10 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-sm font-bold group-hover:bg-brand-blue group-hover:text-white transition"
+              >
+                {{ relation.following.username|make_list|first|upper }}
+              </div>
+              {% endif %}
+              <span
+                class="text-sm font-medium text-gray-700 group-hover:text-brand-blue transition"
+                >@{{ relation.following.username }}</span
+              >
+            </a>
+          </li>
+          {% empty %}
+          <div
+            class="text-center py-6 bg-gray-50 rounded-lg border border-dashed border-gray-200"
+          >
+            <p class="text-sm text-gray-500">No sigues a nadie aún.</p>
+          </div>
+          {% endfor %}
+        </ul>
+      </div>
     </div>
 
-    <hr>
+    <!-- Columna Derecha: Formulario de Edición -->
+    <div class="lg:col-span-2">
+      {% if request.user == profile.user %}
+      <div
+        id="editar-perfil"
+        class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 scroll-mt-24"
+      >
+        <h2
+          class="text-lg font-heading font-semibold text-gray-800 mb-5 border-b border-gray-100 pb-3 flex items-center"
+        >
+          <svg
+            class="w-5 h-5 mr-2 text-brand-coral"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+            ></path>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+            ></path>
+          </svg>
+          Ajustes de Perfil
+        </h2>
 
-    {% if request.user == profile.user %}
-        <h2>Editar mi perfil</h2>
-        <form method="POST" enctype="multipart/form-data">
-            {% csrf_token %}
+        <form method="POST" enctype="multipart/form-data" class="space-y-5">
+          {% csrf_token %}
+          <!-- CSS inyectado para formatear el form generado por Django -->
+          <div
+            class="text-sm text-gray-700 space-y-4 [&>p>label]:block [&>p>label]:font-medium [&>p>label]:mb-1 [&>p>label]:text-gray-700 [&>p>input]:w-full [&>p>input]:rounded-lg [&>p>input]:border-gray-300 [&>p>input]:bg-gray-50 [&>p>input]:px-3 [&>p>input]:py-2 [&>p>textarea]:w-full [&>p>textarea]:rounded-lg [&>p>textarea]:border-gray-300 [&>p>textarea]:bg-gray-50 [&>p>textarea]:px-3 [&>p>textarea]:py-2 [&>p>input[type='file']]:bg-transparent [&>p>input[type='file']]:border-none [&>p>input[type='file']]:px-0 [&>p>input[type='file']]:text-sm [&>p>input[type='file']]:text-gray-500 file:[&>p>input[type='file']]:mr-4 file:[&>p>input[type='file']]:py-2 file:[&>p>input[type='file']]:px-4 file:[&>p>input[type='file']]:rounded-full file:[&>p>input[type='file']]:border-0 file:[&>p>input[type='file']]:text-sm file:[&>p>input[type='file']]:font-semibold file:[&>p>input[type='file']]:bg-blue-50 file:[&>p>input[type='file']]:text-brand-blue hover:file:[&>p>input[type='file']]:bg-blue-100"
+          >
             {{ form.as_p }}
-            <button type="submit">Guardar Cambios</button>
+          </div>
+
+          <div class="flex justify-end pt-4 border-t border-gray-50">
+            <button
+              type="submit"
+              class="px-6 py-2.5 rounded-lg text-sm font-medium text-white bg-brand-blue hover:bg-blue-700 transition shadow-sm flex items-center"
+            >
+              <svg
+                class="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 13l4 4L19 7"
+                ></path>
+              </svg>
+              Guardar Cambios
+            </button>
+          </div>
         </form>
-    {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
 {% endblock content %}

@@ -6,7 +6,7 @@ class PostForm(forms.ModelForm):
         model = Post
         fields = ['content', 'image']
         widgets = {
-            'content': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Escribe tu publicación aquí...'}),
+            'content': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Comparte tu último proyecto, afición o descubrimiento con la comunidad...'}),
         }
 
 class ProfileForm(forms.ModelForm):

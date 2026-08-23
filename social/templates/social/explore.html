@@ -1,51 +1,167 @@
-{% extends "social/base.html" %}
+{% extends "social/base.html" %} {% load static %} {% block title %}Explorar |
+Passe-Temps{% endblock %} {% block content %}
+<div class="max-w-7xl mx-auto space-y-12">
+  <!-- Encabezado -->
+  <div class="border-b border-gray-200 pb-5">
+    <h1 class="text-3xl font-heading font-bold text-gray-900">Explorar</h1>
+    <p class="text-gray-500 mt-2 text-lg">
+      Descubre nuevos grupos y personas que comparten tus mismos intereses.
+    </p>
+  </div>
 
-{% block content %}
-    <h1>Explorar</h1>
-    <p>Descubre nuevos grupos y personas que comparten tus mismos intereses.</p>
+  <!-- Sección: Usuarios -->
+  <section>
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-xl font-heading font-semibold text-gray-800">
+        Personas Sugeridas
+      </h2>
+    </div>
 
-    <h1>Explorar en Passe-Temps</h1>
-    <hr>
-
-    {% for u in users %}
-        <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
-            <h3>{{ u.username }}</h3>
-            
-            <!-- Accedemos al modelo Profile vinculado a este usuario -->
-            <p><strong>Biografía:</strong> {{ u.profile.bio|default:"Este usuario aún no ha escrito su historia." }}</p>
-            <p><strong>Aficiones:</strong> {{ u.profile.hobbies|default:"Sin aficiones registradas." }}</p>
-
-            <!-- El botón de seguir, apuntando al ID de este usuario específico -->
-            <form action="{% url 'toggle_follow' u.id %}" method="POST" style="margin-top: 10px;">
-                {% csrf_token %}
-                <button type="submit" style="cursor: pointer; background-color: #4CAF50; color: white; padding: 5px 10px; border: none; border-radius: 4px;">
-                    Seguir
-                </button>
-            </form>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for u in users %}
+      <!-- Tarjeta de Usuario -->
+      <div
+        class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col h-full transition hover:shadow-md hover:border-blue-100"
+      >
+        <div class="flex items-center space-x-4 mb-4">
+          <!-- Avatar generado con inicial -->
+          {% if u.profile.image %}
+          <img
+            src="{{ u.profile.image.url }}"
+            alt="Foto de {{ u.username }}"
+            class="h-12 w-12 rounded-full object-cover shadow-sm flex-shrink-0 border border-gray-200"
+          />
+          {% else %}
+          <div
+            class="h-12 w-12 bg-brand-blue rounded-full flex items-center justify-center font-bold text-white text-lg shadow-sm flex-shrink-0"
+          >
+            {{ u.username|make_list|first|upper }}
+          </div>
+          {% endif %}
+          <h3 class="font-heading font-semibold text-gray-900 text-lg truncate">
+            {{ u.username }}
+          </h3>
         </div>
-    {% empty %}
-        <p>¡Vaya! Parece que ya sigues a todos los usuarios de Passe-Temps, o no hay usuarios nuevos por descubrir.</p>
-    {% endfor %}
 
-    <hr style="margin: 40px 0; border: 1px solid #eee;">
-    
-    <h2>Nuevos Grupos por Descubrir</h2>
-    
-    {% for group in groups %}
-        <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
-            <h3>{{ group.name }}</h3>
-            <p><strong>Descripción:</strong> {{ group.description|default:"Este grupo aún no tiene descripción." }}</p>
-            <p><small>Administrador: @{{ group.admin.username }} | Miembros: {{ group.members.count }}</small></p>
-
-            <!-- El formulario para unirse al grupo -->
-            <form action="{% url 'join_group' group.id %}" method="POST" style="margin-top: 10px;">
-                {% csrf_token %}
-                <button type="submit" style="cursor: pointer; background-color: #008CBA; color: white; padding: 5px 10px; border: none; border-radius: 4px;">
-                    Unirme al Grupo
-                </button>
-            </form>
+        <div class="flex-grow text-sm text-gray-600 space-y-3 mb-6">
+          <p class="line-clamp-2">
+            <span class="font-medium text-gray-800">Biografía:</span>
+            {{ u.profile.bio|default:"Este usuario aún no ha escrito su historia." }}
+          </p>
+          <p class="line-clamp-2">
+            <span class="font-medium text-gray-800">Aficiones:</span>
+            <span class="text-brand-coral font-medium"
+              >{{ u.profile.hobbies|default:"Sin aficiones registradas." }}</span
+            >
+          </p>
         </div>
-    {% empty %}
-        <p>Aún no hay grupos disponibles para unirte. ¡Anímate y funda el primero!</p>
-    {% endfor %}
+
+        <!-- Acción -->
+        <form
+          action="{% url 'toggle_follow' u.id %}"
+          method="POST"
+          class="mt-auto"
+        >
+          {% csrf_token %}
+          <button
+            type="submit"
+            class="w-full py-2 rounded-lg text-sm font-medium text-brand-blue bg-blue-50 hover:bg-brand-blue hover:text-white transition border border-blue-100"
+          >
+            Seguir
+          </button>
+        </form>
+      </div>
+      {% empty %}
+      <div
+        class="col-span-full bg-gray-50 rounded-xl border border-dashed border-gray-300 p-8 text-center"
+      >
+        <p class="text-gray-500">
+          ¡Vaya! Parece que ya sigues a todos los usuarios, o no hay usuarios
+          nuevos por descubrir.
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Sección: Grupos -->
+  <section>
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-xl font-heading font-semibold text-gray-800">
+        Nuevos Grupos por Descubrir
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for group in groups %}
+      <!-- Tarjeta de Grupo -->
+      <div
+        class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col h-full transition hover:shadow-md hover:border-orange-100"
+      >
+        <h3 class="font-heading font-semibold text-gray-900 text-xl mb-2">
+          {{ group.name }}
+        </h3>
+
+        <p class="text-sm text-gray-600 mb-4 flex-grow line-clamp-3">
+          {{ group.description|default:"Este grupo aún no tiene descripción." }}
+        </p>
+
+        <!-- Metadatos del grupo -->
+        <div
+          class="flex items-center justify-between text-xs text-gray-500 mb-6 bg-gray-50 p-3 rounded-lg border border-gray-100"
+        >
+          <span class="truncate pr-2"
+            >Admin:
+            <span class="font-medium text-gray-700"
+              >@{{ group.admin.username }}</span
+            ></span
+          >
+          <span
+            class="flex items-center font-medium text-gray-700 flex-shrink-0"
+          >
+            <svg
+              class="w-4 h-4 mr-1 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+              ></path>
+            </svg>
+            {{ group.members.count }}
+          </span>
+        </div>
+
+        <!-- Acción -->
+        <form
+          action="{% url 'join_group' group.id %}"
+          method="POST"
+          class="mt-auto"
+        >
+          {% csrf_token %}
+          <button
+            type="submit"
+            class="w-full py-2 rounded-lg text-sm font-medium text-white bg-brand-coral hover:bg-orange-500 transition shadow-sm"
+          >
+            Unirme al Grupo
+          </button>
+        </form>
+      </div>
+      {% empty %}
+      <div
+        class="col-span-full bg-gray-50 rounded-xl border border-dashed border-gray-300 p-8 text-center"
+      >
+        <p class="text-gray-500">
+          Aún no hay grupos disponibles para unirte. ¡Anímate y funda el
+          primero!
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
 {% endblock content %}

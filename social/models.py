@@ -6,7 +6,7 @@ from django.contrib.auth.models import Group, User
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     bio = models.TextField(blank=True)
-    image = models.ImageField(upload_to='profile_images/', default='default-avatar.png', blank=True)
+    image = models.ImageField(upload_to='profile_images/', blank=True, null=True)
     hobbies = models.CharField(max_length=255, blank=True, null=True)
 
     def __str__(self):

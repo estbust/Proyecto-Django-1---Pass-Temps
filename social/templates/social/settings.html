@@ -1,18 +1,104 @@
-{% extends "social/base.html" %}
-
+{% extends "social/base.html" %} 
+{% load static %} 
+{% block title %}Configuración de Cuenta | Passe-Temps{% endblock %} 
 {% block content %}
-    <h1>Configuracion de tu cuenta</h1>
-    <hr>
-    
-    <div style="display: flex; flex-direction: column; gap: 15px; max-width: 300px;">
-        <!-- Opción 1: Cambiar Contraseña (Ruta que ya funciona) -->
-        <a href="{% url 'password_change' %}" style="padding: 10px; border: 1px solid #ccc; text-decoration: none; color: black; border-radius: 5px;">
-            🔒 Cambiar Contraseña
-        </a>
+<div class="max-w-3xl mx-auto space-y-8">
+  <!-- Encabezado -->
+  <div class="border-b border-gray-200 pb-5">
+    <h1 class="text-3xl font-heading font-bold text-gray-900">Configuración</h1>
+    <p class="text-gray-500 mt-2 text-lg">
+      Gestiona la seguridad y el acceso a tu cuenta.
+    </p>
+  </div>
 
-        <!-- Opción 2: Eliminar Cuenta -->
-        <a href="{% url 'delete_account' %}" style="padding: 10px; border: 1px solid #ff4c4c; text-decoration: none; color: #ff4c4c; border-radius: 5px;">
-            ⚠️ Eliminar Cuenta
-        </a>
+  <!-- Contenedor Principal de Ajustes -->
+  <div
+    class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden"
+  >
+    <div class="p-6 sm:p-8 space-y-8">
+      <!-- Sección: Seguridad -->
+      <section>
+        <h3
+          class="text-lg font-heading font-semibold text-gray-900 mb-4 flex items-center"
+        >
+          <svg
+            class="w-5 h-5 mr-2 text-brand-blue"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+            ></path>
+          </svg>
+          Seguridad
+        </h3>
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200"
+        >
+          <div class="mb-4 sm:mb-0 pr-4">
+            <p class="font-medium text-gray-800">Contraseña de acceso</p>
+            <p class="text-sm text-gray-500 mt-1">
+              Es recomendable actualizar tu contraseña periódicamente para
+              mantener tu cuenta protegida.
+            </p>
+          </div>
+          <a
+            href="{% url 'password_change' %}"
+            class="inline-flex justify-center items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 hover:text-brand-blue transition shadow-sm whitespace-nowrap"
+          >
+            Cambiar Contraseña
+          </a>
+        </div>
+      </section>
+
+      <hr class="border-gray-100" />
+
+      <!-- Sección: Zona de Peligro (Acciones destructivas) -->
+      <section>
+        <h3
+          class="text-lg font-heading font-semibold text-red-600 mb-4 flex items-center"
+        >
+          <svg
+            class="w-5 h-5 mr-2 text-red-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            ></path>
+          </svg>
+          Zona de Peligro
+        </h3>
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-red-50 rounded-lg border border-red-100"
+        >
+          <div class="mb-4 sm:mb-0 pr-4">
+            <p class="font-medium text-red-800">
+              Eliminar cuenta definitivamente
+            </p>
+            <p class="text-sm text-red-600 mt-1">
+              Una vez que elimines tu cuenta de Passe-Temps, perderás acceso a
+              tus grupos, publicaciones y aficiones. Esta acción no se puede
+              deshacer.
+            </p>
+          </div>
+          <a
+            href="{% url 'delete_account' %}"
+            class="inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition shadow-sm whitespace-nowrap focus:ring-2 focus:ring-offset-2 focus:ring-red-500 focus:outline-none"
+          >
+            Eliminar Cuenta
+          </a>
+        </div>
+      </section>
     </div>
+  </div>
+</div>
 {% endblock content %}

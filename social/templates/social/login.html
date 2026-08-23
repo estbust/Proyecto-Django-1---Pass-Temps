@@ -1,13 +1,53 @@
 {% extends "social/base.html" %}
+{% load static %}
+
+{% block title %}Iniciar Sesión | Passe-Temps{% endblock %}
 
 {% block content %}
-    <h2>Bienvenido a Passe-Temps</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Iniciar Sesion</button>
-    </form>
+<div class="min-h-[70vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    
+    <!-- Tarjeta de Login Centrada -->
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-8 space-y-8">
+        
+        <!-- Logo y Título -->
+        <div class="text-center">
+            <img class="mx-auto h-20 w-auto" src="{% static 'img/passe-temps_logo.png' %}" alt="Logo Passe-Temps">
+            <h2 class="mt-6 text-3xl font-heading font-bold text-gray-900">
+                Bienvenido de nuevo
+            </h2>
+            <p class="mt-2 text-sm text-gray-500">
+                Conéctate para seguir compartiendo tus aficiones
+            </p>
+        </div>
 
-    <p>¿No tienes cuenta? <a href="{% url 'register' %}">Registrarse</a></p>
+        <!-- Formulario de Django -->
+        <form class="mt-8 space-y-6" method="POST">
+            {% csrf_token %}
+            
+            <!-- Magia CSS para estilizar form.as_p sin tocar forms.py -->
+            <div class="space-y-5 [&>p>label]:block [&>p>label]:text-sm [&>p>label]:font-medium [&>p>label]:text-gray-700 [&>p>label]:mb-1 [&>p>input]:appearance-none [&>p>input]:block [&>p>input]:w-full [&>p>input]:px-4 [&>p>input]:py-2.5 [&>p>input]:border [&>p>input]:border-gray-300 [&>p>input]:placeholder-gray-400 [&>p>input]:text-gray-900 [&>p>input]:rounded-lg focus:[&>p>input]:outline-none focus:[&>p>input]:ring-2 focus:[&>p>input]:ring-brand-blue focus:[&>p>input]:border-transparent transition-all sm:text-sm [&>ul.errorlist]:text-red-500 [&>ul.errorlist]:text-xs [&>ul.errorlist]:mt-1 [&>ul.errorlist]:font-medium">
+                {{ form.as_p }}
+            </div>
+
+            <!-- Botón Principal -->
+            <div>
+                <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-brand-blue hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-blue transition">
+                    <svg class="w-5 h-5 mr-2 -ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                    Iniciar Sesión
+                </button>
+            </div>
+        </form>
+
+        <!-- Llamado a la acción: Registro -->
+        <div class="text-center mt-6 pt-6 border-t border-gray-50">
+            <p class="text-sm text-gray-600">
+                ¿Aún no tienes una cuenta? 
+                <a href="{% url 'register' %}" class="font-medium text-brand-coral hover:text-orange-500 transition">
+                    Regístrate aquí
+                </a>
+            </p>
+        </div>
+        
+    </div>
+</div>
 {% endblock content %}
-

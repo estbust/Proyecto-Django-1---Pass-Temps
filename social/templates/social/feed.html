@@ -1,60 +1,239 @@
-{% extends "social/base.html" %}
+{% extends "social/base.html" %} {% load static %} {% block title %}Muro de
+Publicaciones | Passe-Temps{% endblock %} {% block content %}
+<div class="max-w-3xl mx-auto space-y-8">
+  <!-- Encabezado de la página -->
+  <div class="border-b border-gray-200 pb-4">
+    <h1 class="text-2xl font-heading font-bold text-gray-900">
+      Muro de Publicaciones
+    </h1>
+    <p class="text-sm text-gray-500 mt-1">
+      Descubre qué están haciendo otros entusiastas hoy.
+    </p>
+  </div>
 
+  <!-- Tarjeta: Crear Nueva Publicación -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
 
-{% block content %}
-    <h1>Muro de Publicaciones</h1>
-    <hr>
-
-    <form method="post" enctype="multipart/form-data" style="margin-bottom: 20px;">
-        {% csrf_token %}
+      <!-- Contenedor del formulario de Django -->
+      <div
+        class="text-gray-700 text-sm space-y-3 [&>p>input]:w-full [&>p>input]:rounded-md [&>p>input]:border-gray-300 [&>p>textarea]:w-full [&>p>textarea]:rounded-md [&>p>textarea]:border-gray-300"
+      >
         {{ form.as_p }}
-        <button type="submit">Publicar</button>
-    </form>
+      </div>
 
+      <div class="flex justify-end pt-2">
+        <button
+          type="submit"
+          class="px-5 py-2 rounded-full text-sm font-medium text-white bg-brand-blue hover:bg-blue-700 transition shadow-sm flex items-center space-x-2"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            ></path>
+          </svg>
+          <span>Publicar</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Feed de Publicaciones -->
+  <div class="space-y-6">
     {% for post in posts %}
-        <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 15px;">
-            <div style="display: flex; align-items: center; margin-bottom: 10px;">
-                <p><strong>{{ post.author.username }}</strong> escribio:</p>
-                {% if request.user != post.author %}
-                    <form action="{% url "toggle_follow" post.author.id %}" method='POST'>
-                        {% csrf_token %}
-                        {% if post.author.id in following_ids %}
-                            <button type="submit" style="margin-left: 10px;">Dejar de seguir</button>
-                        {% else %}
-                            <button type="submit" style="margin-left: 10px;">Seguir</button>
-                        {% endif %}
-                    </form>
-                {% endif %}
-            </div>
-            <p>{{ post.content }}</p>
-            {% if post.image %}
-                <img src="{{ post.image.url }}" alt="Imagen publicada por: {{ post.author.username }}" style="width: 300px; height: auto; border-radius: 8px;">
-            {% endif %}
-            <small>Publicado el: {{ post.created_at }}</small>
-            <form action="{% url 'toggle_like' post.id %}" method="POST" style="display: inline-block; margin-top: 10px;">
-            {% csrf_token %}
-            <button type="submit" style="background-color: transparent; border: 1px solid #ff4d4d; color: #ff4d4d; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
-            ❤ Me Gusta | {{ post.likes.count }}
-            </button>
-            </form>
-            <hr>
-            <h4>Comentarios:</h4>
-            <form action="{% url 'comment' post.id %}" method="POST" style="margin-top: 10px;">
-                {% csrf_token %}
-                <textarea name="content" rows="2" cols="50" placeholder="Escribe un comentario..." required></textarea><br>
-                <button type="submit" style="margin-top: 5px;">Comentar</button>
-            </form>
-            {% for comment in post.comments.all %}
-                <div style="border: 1px solid #ddd; padding: 5px; margin-bottom: 5px; border-radius: 4px;">
-                    <p><strong>{{ comment.author.username }}</strong> comentó:</p>
-                    <p>{{ comment.content }}</p>
-                    <small>Publicado el: {{ comment.created_at }}</small>
-                </div>
-            {% empty %}
-                <p>No hay comentarios aún. Se el primero en comentar!</p>
-                {% endfor %}
+    <article
+      class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden transition hover:shadow-md"
+    >
+      <!-- Cabecera del Post (Autor y Botón Seguir) -->
+      <div
+        class="p-4 flex items-center justify-between border-b border-gray-50"
+      >
+        <div class="flex items-center space-x-3">
+          {% if post.author.profile.image %}
+          <img
+            src="{{ post.author.profile.image.url }}"
+            alt="Foto de {{ post.author.username }}"
+            class="h-10 w-10 rounded-full object-cover shadow-sm border border-gray-200"
+          />
+          {% else %}
+          <div
+            class="h-10 w-10 bg-brand-coral rounded-full flex items-center justify-center font-bold text-white shadow-sm"
+          >
+            {{ post.author.username|make_list|first|upper }}
+          </div>
+          {% endif %}
+          <div>
+            <p class="text-sm font-heading font-semibold text-gray-900">
+              {{ post.author.username }}
+            </p>
+            <small class="text-xs text-gray-400"
+              >{{ post.created_at|timesince }} atrás</small
+            >
+          </div>
         </div>
+
+        <!-- Lógica de Seguir/Dejar de seguir -->
+        {% if request.user != post.author %}
+        <form action="{% url 'toggle_follow' post.author.id %}" method="POST">
+          {% csrf_token %} {% if post.author.id in following_ids %}
+          <button
+            type="submit"
+            class="px-3 py-1.5 rounded-full text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition"
+          >
+            Dejar de seguir
+          </button>
+          {% else %}
+          <button
+            type="submit"
+            class="px-3 py-1.5 rounded-full text-xs font-medium text-brand-blue bg-blue-50 hover:bg-blue-100 transition"
+          >
+            Seguir
+          </button>
+          {% endif %}
+        </form>
+        {% endif %}
+      </div>
+
+      <!-- Contenido del Post -->
+      <div class="p-4 text-sm text-gray-800 leading-relaxed">
+        <p>{{ post.content }}</p>
+      </div>
+
+      <!-- Imagen del Post -->
+      {% if post.image %}
+      <div class="w-full bg-gray-50 border-y border-gray-100">
+        <img
+          src="{{ post.image.url }}"
+          alt="Imagen de {{ post.author.username }}"
+          class="w-full max-h-96 object-cover"
+        />
+      </div>
+      {% endif %}
+
+      <!-- Barra de Acciones (Likes) -->
+      <div
+        class="px-4 py-3 bg-gray-50 flex items-center border-y border-gray-100"
+      >
+        <form action="{% url 'toggle_like' post.id %}" method="POST">
+          {% csrf_token %}
+          <button
+            type="submit"
+            class="flex items-center space-x-2 px-3 py-1.5 rounded-full text-sm font-medium transition border border-red-200 text-red-500 bg-white hover:bg-red-50"
+          >
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path
+                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+              />
+            </svg>
+            <span>{{ post.likes.count }}</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Sección de Comentarios -->
+      <div class="p-4 border-t border-gray-100 bg-white">
+        <h4
+          class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4"
+        >
+          Comentarios
+        </h4>
+
+        <!-- Lista de Comentarios -->
+        <div class="space-y-3 mb-4">
+          {% for comment in post.comments.all %}
+          <div class="bg-gray-50 p-3 rounded-lg text-sm">
+            <div class="flex justify-between items-start mb-1">
+              <span class="font-medium text-gray-900"
+                >{{ comment.author.username }}</span
+              >
+              <span class="text-xs text-gray-400"
+                >{{ comment.created_at|date:"d M" }}</span
+              >
+            </div>
+            <p class="text-gray-700">{{ comment.content }}</p>
+          </div>
+          {% empty %}
+          <p class="text-sm text-gray-400 italic">
+            No hay comentarios aún. ¡Anímate a ser el primero!
+          </p>
+          {% endfor %}
+        </div>
+
+        <!-- Formulario de Comentario -->
+        <form
+          action="{% url 'comment' post.id %}"
+          method="POST"
+          class="flex gap-2"
+        >
+          {% csrf_token %}
+          <input
+            type="text"
+            name="content"
+            placeholder="Escribe un comentario..."
+            required
+            class="flex-1 bg-gray-50 border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition"
+          />
+          <button
+            type="submit"
+            class="h-9 w-9 rounded-full bg-brand-coral text-white flex items-center justify-center hover:bg-orange-500 transition shadow-sm flex-shrink-0"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M14 5l7 7m0 0l-7 7m7-7H3"
+              ></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </article>
     {% empty %}
-        <p>No hay publicaciones aún. Se el primero en escribir una!</p>
+    <!-- Estado Vacío -->
+    <div
+      class="text-center py-12 bg-white rounded-xl border border-gray-100 border-dashed"
+    >
+      <div
+        class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4"
+      >
+        <svg
+          class="w-8 h-8 text-gray-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5a2.5 2.5 0 00-2.5-2.5H15"
+          ></path>
+        </svg>
+      </div>
+      <h3 class="text-lg font-medium text-gray-900">
+        Tu muro está muy tranquilo
+      </h3>
+      <p class="text-sm text-gray-500 mt-1">
+        Sigue a otros usuarios para ver sus aventuras, rutas o análisis tácticos
+        aquí.
+      </p>
+    </div>
     {% endfor %}
+  </div>
+</div>
 {% endblock content %}

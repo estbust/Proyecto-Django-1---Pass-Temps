@@ -1,17 +1,96 @@
-{% extends "social/base.html" %}
+{% extends "social/base.html" %} {% load static %} {% block title %}Eliminar
+Cuenta | Passe-Temps{% endblock %} {% block content %}
+<div class="max-w-lg mx-auto mt-12 px-4 sm:px-0">
+  <!-- Tarjeta de Peligro -->
+  <div
+    class="bg-white rounded-xl shadow-sm border border-red-200 overflow-hidden"
+  >
+    <!-- Cabecera de Alerta -->
+    <div
+      class="bg-red-50 border-b border-red-100 p-6 sm:px-8 flex items-start space-x-4"
+    >
+      <div
+        class="h-12 w-12 bg-red-100 rounded-full flex items-center justify-center text-red-600 flex-shrink-0 shadow-sm mt-1"
+      >
+        <!-- Icono de Advertencia -->
+        <svg
+          class="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          ></path>
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-xl font-heading font-bold text-red-700">
+          Peligro: Eliminar Cuenta
+        </h2>
+        <p class="text-sm text-red-500 mt-1">
+          Esta acción es permanente e irreversible.
+        </p>
+      </div>
+    </div>
 
-{% block content %}
-    <h2 style="color: red;">⚠️ Peligro: Eliminar Cuenta</h2>
-    
-    <p>¿Estás completamente seguro de que deseas eliminar tu cuenta de Passe-Temps, <strong>{{ user.username }}</strong>?</p>
-    <p>Esta acción es <strong>permanente e irreversible</strong>. Se borrará tu biografía, tus aficiones, todas tus publicaciones y a quién sigues.</p>
+    <!-- Contenido y Confirmación -->
+    <div class="p-6 sm:p-8">
+      <p class="text-gray-800 mb-5 leading-relaxed text-lg">
+        ¿Estás completamente seguro de que deseas eliminar tu cuenta de
+        Passe-Temps, <strong class="font-bold">{{ user.username }}</strong>?
+      </p>
 
-    <!-- Formulario seguro mediante POST -->
-    <form method="POST">
+      <div
+        class="mb-8 bg-gray-50 p-4 rounded-lg border border-gray-200 flex space-x-3"
+      >
+        <svg
+          class="w-5 h-5 text-gray-400 flex-shrink-0 mt-0.5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          ></path>
+        </svg>
+        <p class="text-sm text-gray-600">
+          Se borrará tu biografía, tus aficiones, todas tus publicaciones y a
+          quién sigues.
+          <strong>Toda esta información no podrá ser recuperada.</strong>
+        </p>
+      </div>
+
+      <!-- Formulario Seguro -->
+      <form
+        method="POST"
+        class="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-3"
+      >
         {% csrf_token %}
-        <button type="submit" style="background-color: red; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
-            Sí, eliminar mi cuenta para siempre
+
+        <!-- Botón Cancelar (Diseño neutro/seguro) -->
+        <a
+          href="{% url 'settings' %}"
+          class="mt-3 sm:mt-0 px-6 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 hover:text-gray-900 transition text-center shadow-sm"
+        >
+          Cancelar y volver
+        </a>
+
+        <!-- Botón Acción Destructiva (Diseño de peligro) -->
+        <button
+          type="submit"
+          class="px-6 py-2.5 border border-transparent rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition shadow-sm focus:ring-2 focus:ring-offset-2 focus:ring-red-500 focus:outline-none flex justify-center items-center"
+        >
+          Sí, eliminar para siempre
         </button>
-        <a href="{% url 'settings' %}" style="margin-left: 15px;">Cancelar y volver</a>
-    </form>
+      </form>
+    </div>
+  </div>
+</div>
 {% endblock content %}

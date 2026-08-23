@@ -1,14 +1,59 @@
-{% extends "social/base.html" %}
+{% extends "social/base.html" %} {% load static %} {% block title %}Cerrar
+Sesión | Passe-Temps{% endblock %} {% block content %}
+<div class="max-w-md mx-auto mt-12 px-4 sm:px-0 text-center">
+  <!-- Tarjeta de Despedida -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
+    <!-- Icono de Salida -->
+    <div
+      class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-gray-50 mb-6 shadow-sm border border-gray-100"
+    >
+      <svg
+        class="h-8 w-8 text-gray-400"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+        ></path>
+      </svg>
+    </div>
 
-{% block content %}
-    <h1>¿Está seguro que quiere cerrar sesión?</h1>
-    <form action="{% url 'logout' %}" method="post" style="display: inline;">
-        {% csrf_token %}
-        <button type="submit" style="cursor: pointer;">
-            Cerrar Sesión
-        </button>
-        <button type="button" style="cursor: pointer;" onclick="window.location.href='{% url 'feed' %}'">
-            Cancelar
-        </button>
+    <h2 class="text-2xl font-heading font-bold text-gray-900 mb-2">
+      ¿Ya te vas?
+    </h2>
+    <p class="text-gray-500 text-sm mb-8 leading-relaxed">
+      Estás a punto de cerrar tu sesión. Siempre puedes volver para seguir
+      explorando nuevas aficiones y debatiendo en tus comunidades.
+    </p>
+
+    <!-- Botones de Acción -->
+    <form
+      action="{% url 'logout' %}"
+      method="post"
+      class="flex flex-col sm:flex-row gap-3 justify-center"
+    >
+      {% csrf_token %}
+
+      <!-- Botón Cancelar (Acción Primaria - Fomenta la retención) -->
+      <a
+        href="{% url 'feed' %}"
+        class="inline-flex items-center justify-center px-6 py-2.5 border border-transparent rounded-lg text-sm font-medium text-white bg-brand-blue hover:bg-blue-700 transition shadow-sm w-full sm:w-auto order-1 sm:order-2"
+      >
+        Me quedo un rato más
+      </a>
+
+      <!-- Botón Cerrar Sesión (Acción Secundaria - Neutro) -->
+      <button
+        type="submit"
+        class="inline-flex items-center justify-center px-6 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition shadow-sm w-full sm:w-auto order-2 sm:order-1"
+      >
+        Sí, cerrar sesión
+      </button>
     </form>
+  </div>
+</div>
 {% endblock content %}

@@ -1,32 +1,103 @@
 {% load static %}
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Passe-Temps</title>
+    <title>{% block title %}Passe-Temps | Tu red social de aficiones{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (CDN para desarrollo) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#2563EB',
+                            coral: '#FB923C',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body>
-    <img src="{% static "img/passe-temps_logo.png" %}" alt="Logo Passe-Temps" style="width: 150px; height: auto;">
-    {% if request.user.is_authenticated %}
-        <h1>Bienvenido de nuevo, <em>{{ request.user.username }}</em> a tu cuenta de Passe-Temps tu red social de aficiones!</h1>
-        <nav>
-            <ul>
-                <li><a href="{% url 'feed' %}">Inicio</a></li>
-                <li><a href="{% url 'explore' %}">Explorar</a></li>
-                <li><a href="{% url 'groups_list' %}">Grupos</a></li>
-                <li><a href="{% url 'profile' request.user.username %}">Mi Perfil</a></li>
-                <li><a href="{% url 'settings' %}">Configuracion</a></li>
-                <li><a href="{% url 'logout_confirm' %}">Cerrar Sesión</a></li>
-            </ul>
-        </nav>
-    {% else %}
-        <h1>Bienvenido a Passe-Temps tu red social de aficiones</h1>
-    {% endif %}
-    <p>Conéctate con personas que comparten tus mismos intereses.</p>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
 
-    {% block content %}
-    {% endblock content %}
+    <!-- Navbar Principal -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                
+                <!-- Logo y Marca -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="{% url 'feed' %}" class="flex items-center">
+                        <img class="h-16 w-auto" src="{% static "img/passe-temps_logo.png" %}" alt="Logo Passe-Temps">
+                        <span class="ml-3 font-heading font-bold text-xl text-brand-blue hidden sm:block">Passe-Temps</span>
+                    </a>
+                </div>
+                
+                {% if request.user.is_authenticated %}
+                <!-- Menú Usuario Autenticado -->
+                <div class="hidden sm:flex space-x-6 items-center">
+                    <a href="{% url 'feed' %}" class="text-gray-600 hover:text-brand-blue font-medium transition">Inicio</a>
+                    <a href="{% url 'explore' %}" class="text-gray-600 hover:text-brand-blue font-medium transition">Explorar</a>
+                    <a href="{% url 'groups_list' %}" class="text-gray-600 hover:text-brand-blue font-medium transition">Grupos</a>
+                    
+                    <div class="border-l border-gray-200 h-6 mx-2"></div> <!-- Separador -->
+                    
+                    <!-- Perfil y Configuración -->
+                    <a href="{% url 'profile' request.user.username %}" class="flex items-center space-x-2 text-gray-700 hover:text-brand-blue transition">
+                        {% if request.user.profile.image %}
+                            <img src="{{ request.user.profile.image.url }}" alt="Foto de {{ request.user.username }}" class="h-8 w-8 rounded-full object-cover border border-gray-300">
+                        {% else %}
+                            <div class="h-8 w-8 bg-brand-blue text-white rounded-full flex items-center justify-center font-bold text-sm">
+                                {{ request.user.username|make_list|first|upper }}
+                            </div>
+                        {% endif %}
+                        <span class="font-medium text-sm">{{ request.user.username }}</span>
+                    </a>
+                    <a href="{% url 'settings' %}" class="text-gray-500 hover:text-gray-800 text-sm font-medium transition">Ajustes</a>
+                    <a href="{% url 'logout_confirm' %}" class="text-sm text-red-500 hover:text-red-700 font-medium transition">Salir</a>
+                </div>
+                {% else %}
+                <!-- Menú Visitante -->
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-500 hidden sm:block">Conécta con gente con tus mismos intereses</span>
+                    <a href="#" class="px-4 py-2 rounded-full text-sm font-medium text-white bg-brand-coral hover:bg-orange-500 transition shadow-sm">
+                        Únete Ahora
+                    </a>
+                </div>
+                {% endif %}
+                
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenedor Principal Dinámico -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Mensaje de bienvenida condicional (opcional) -->
+        {% if not request.user.is_authenticated %}
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-heading font-bold text-gray-900">Bienvenido a Passe-Temps</h1>
+            <p class="text-gray-600 mt-2">La red social para compartir tus aficiones.</p>
+        </div>
+        {% endif %}
+
+        <!-- Aquí van las vistas hijas -->
+        {% block content %}
+        {% endblock content %}
+        
+    </main>
+
 </body>
 </html>

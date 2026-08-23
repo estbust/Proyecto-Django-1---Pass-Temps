@@ -1,22 +1,134 @@
-{% extends "social/base.html" %}
+{% extends "social/base.html" %} {% load static %} {% block title %}Tus Grupos |
+Passe-Temps{% endblock %} {% block content %}
+<div class="max-w-7xl mx-auto space-y-10">
+  <!-- Encabezado -->
+  <div
+    class="border-b border-gray-200 pb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h1 class="text-3xl font-heading font-bold text-gray-900">
+        Grupos de Passe-Temps
+      </h1>
+      <p class="text-gray-500 mt-2 text-lg">
+        Administra tus comunidades o funda un nuevo espacio.
+      </p>
+    </div>
+  </div>
 
-{% block content %}
-    <h1>Grupos de Passe-Temps</h1>
-    <hr>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Columna Izquierda: Tus Grupos (Ocupa 2 columnas) -->
+    <div class="lg:col-span-2 space-y-6">
+      <h2
+        class="text-xl font-heading font-semibold text-gray-800 flex items-center"
+      >
+        <svg
+          class="w-6 h-6 mr-2 text-brand-blue"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+          ></path>
+        </svg>
+        Tus Comunidades Activas
+      </h2>
 
-    <h2>Crear un Nuevo Grupo</h2>
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Fundar Grupo</button>
-    </form>
-    <hr>
-        <h3>Tus grupos!</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {% for group in user_groups %}
-            <li style="margin-bottom: 5px;">
-                <a href="{% url 'group_detail' group.id %}" style="text-decoration: none; color: #0066cc;">{{ group.name }}</a>
-            </li>
+        <!-- Tarjeta de Grupo -->
+        <a href="{% url 'group_detail' group.id %}" class="block group">
+          <div
+            class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 transition duration-200 group-hover:shadow-md group-hover:border-blue-200 flex items-center justify-between h-full"
+          >
+            <div class="flex items-center space-x-4">
+              <div
+                class="h-10 w-10 bg-blue-50 rounded-lg flex items-center justify-center text-brand-blue font-bold text-lg"
+              >
+                {{ group.name|make_list|first|upper }}
+              </div>
+              <h3
+                class="font-medium text-gray-800 group-hover:text-brand-blue transition"
+              >
+                {{ group.name }}
+              </h3>
+            </div>
+            <svg
+              class="w-5 h-5 text-gray-400 group-hover:text-brand-blue transition"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              ></path>
+            </svg>
+          </div>
+        </a>
         {% empty %}
-            <p>No perteneces a ningún grupo.</p>
+        <div
+          class="col-span-full bg-gray-50 rounded-xl border border-dashed border-gray-300 p-8 text-center"
+        >
+          <p class="text-gray-500">
+            No perteneces a ningún grupo en este momento.
+          </p>
+          <p class="text-sm text-gray-400 mt-1">
+            Explora nuevas aficiones o crea tu propio grupo.
+          </p>
+        </div>
         {% endfor %}
+      </div>
+    </div>
+
+    <!-- Columna Derecha: Crear Grupo -->
+    <div class="lg:col-span-1">
+      <div
+        class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 sticky top-24"
+      >
+        <h2
+          class="text-lg font-heading font-semibold text-gray-800 mb-4 border-b border-gray-100 pb-3"
+        >
+          Fundar un Nuevo Grupo
+        </h2>
+
+        <form method="POST" class="space-y-4">
+          {% csrf_token %}
+
+          <!-- Contenedor de formulario con estilos inyectados -->
+          <div
+            class="text-sm text-gray-700 space-y-4 [&>p>label]:block [&>p>label]:font-medium [&>p>label]:mb-1 [&>p>label]:text-gray-700 [&>p>input]:w-full [&>p>input]:rounded-lg [&>p>input]:border-gray-300 [&>p>input]:bg-gray-50 [&>p>input]:px-3 [&>p>input]:py-2 [&>p>textarea]:w-full [&>p>textarea]:rounded-lg [&>p>textarea]:border-gray-300 [&>p>textarea]:bg-gray-50 [&>p>textarea]:px-3 [&>p>textarea]:py-2"
+          >
+            {{ form.as_p }}
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-lg text-sm font-medium text-white bg-brand-coral hover:bg-orange-500 transition shadow-sm mt-4 flex justify-center items-center"
+          >
+            <svg
+              class="w-4 h-4 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4v16m8-8H4"
+              ></path>
+            </svg>
+            Fundar Grupo
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock content %}
