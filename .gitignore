@@ -1,13 +1,11 @@
-# Entornos virtuales
 venv/
 env/
 
-# Base de datos local
 db.sqlite3
 
-# Archivos cacheados de Python
 __pycache__/
 *.pyc
 
-# Archivos multimedia subidos por usuarios
 media/
+
+.env
